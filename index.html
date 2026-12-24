@@ -40,16 +40,33 @@
             --paper-scale: 1;
         }
 
-        html, body {
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
             height: 100%;
-            min-height: 100dvh;
+        }
+        html, body { min-height: 100dvh; }
+        body { height: 100dvh; }
+
+        /* ===== Touch behavior ===== */
+        button, a, [onclick], .sidebar-item, input[type="button"] {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        input, textarea, select {
+            font-size: 16px; /* Prevent iOS zoom on focus */
+        }
+        @media (min-width: 640px) {
+            input, textarea, select { font-size: 14px; }
         }
 
+        /* ===== Paper ===== */
         .paper {
             width: var(--paper-width);
             min-height: var(--paper-height);
             padding: var(--paper-padding);
-            margin: 0 auto;
+            /* margin auto dihapus — flex center dari .paper-stage yang menangani */
+            flex-shrink: 0;
             background: #ffffff;
             box-shadow: 0 18px 45px rgba(15, 23, 42, 0.14);
             font-family: 'Crimson Pro', serif;
@@ -71,12 +88,23 @@
             padding: 12px 0 24px;
         }
 
+        /* ===== Scrollbar: gelap (sidebar) ===== */
         .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
 
-        #sidebar { color-scheme: dark; }
+        /* ===== Scrollbar: terang (main content) ===== */
+        .light-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+        .light-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .light-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+        .light-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .light-scrollbar { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+
+        #sidebar {
+            color-scheme: dark;
+            padding-top: env(safe-area-inset-top, 0);
+        }
 
         .form-label {
             display: block;
@@ -110,7 +138,7 @@
         .col-label { width: 130px; }
         .col-separator { width: 18px; text-align: center; }
 
-        /* ===== Sidebar Menu Item (CSS Murni) ===== */
+        /* ===== Sidebar Menu Item ===== */
         .sidebar-item {
             position: relative;
             display: flex;
@@ -124,13 +152,11 @@
             border: 1px solid transparent;
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
-
         .sidebar-item:hover:not(.active) {
             background: rgba(30, 41, 59, 0.72);
             color: #ffffff;
             border-color: rgba(148, 163, 184, 0.16);
         }
-
         .sidebar-item.active {
             background: linear-gradient(135deg, rgba(37, 99, 235, 0.92) 0%, rgba(2, 132, 199, 0.92) 100%);
             color: #ffffff;
@@ -240,9 +266,7 @@
             background: #10b981;
             animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
-        .sidebar-item.active .status-dot {
-            background: #ffffff;
-        }
+        .sidebar-item.active .status-dot { background: #ffffff; }
         @keyframes pulse-dot {
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.45; transform: scale(0.8); }
@@ -268,6 +292,7 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             letter-spacing: 0.04em;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
         }
 
         .pdf-loading {
@@ -283,6 +308,12 @@
             border-radius: 12px;
         }
 
+        /* ===== Touch targets ===== */
+        .btn-touch {
+            min-height: 44px;
+        }
+
+        /* ===== Print ===== */
         @media print {
             .no-print, #sidebar, #sidebar-overlay, header { display: none !important; }
             body, .main-wrapper, #page-cetak {
@@ -310,8 +341,7 @@
     <div id="sidebar-overlay" class="no-print fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity duration-300"></div>
 
     <!-- MAIN SIDEBAR -->
-    <aside id="sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-40 w-[280px] sm:w-72 flex-shrink-0 bg-gradient-to-b from-dapodik-dark via-slate-900 to-dapodik-dark text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-all duration-300 ease-in-out shadow-2xl lg:shadow-none border-r border-slate-800/80 relative overflow-hidden">
-        <!-- Ambient Glow Orbs -->
+    <aside id="sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-40 w-[280px] sm:w-72 flex-shrink-0 bg-gradient-to-b from-dapodik-dark via-slate-900 to-dapodik-dark text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none border-r border-slate-800/80 overflow-hidden">
         <div class="pointer-events-none absolute -top-20 -left-16 w-52 h-52 rounded-full bg-sky-500/15 blur-3xl"></div>
         <div class="pointer-events-none absolute bottom-16 -right-20 w-56 h-56 rounded-full bg-indigo-600/15 blur-3xl"></div>
 
@@ -327,7 +357,7 @@
                         <p class="text-[11px] text-sky-300/80 -mt-0.5 font-medium truncate">Asrama Putri</p>
                     </div>
                 </div>
-                <button id="close-sidebar-btn" class="lg:hidden text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800/80 transition-colors" aria-label="Tutup menu">
+                <button id="close-sidebar-btn" type="button" class="lg:hidden text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800/80 transition-colors" aria-label="Tutup menu">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -350,7 +380,7 @@
             </div>
 
             <!-- Navigation -->
-            <nav class="flex-1 px-3 pt-4 pb-4 overflow-y-auto custom-scrollbar">
+            <nav class="flex-1 px-3 pt-4 pb-4 overflow-y-auto custom-scrollbar overscroll-contain">
                 <div class="px-2.5 pb-2.5 flex items-center gap-2">
                     <i class="fa-solid fa-route text-[10px] text-sky-400/80"></i>
                     <span class="text-[10px] font-bold tracking-[0.16em] text-slate-400 uppercase">Alur Kerja</span>
@@ -404,7 +434,7 @@
             </nav>
 
             <!-- Footer -->
-            <div class="p-3 bg-slate-950/75 border-t border-slate-800/80 flex-shrink-0">
+            <div class="p-3 bg-slate-950/75 border-t border-slate-800/80 flex-shrink-0" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0));">
                 <div class="text-center text-[10px] text-slate-400 font-medium">
                     Generator Surat Izin &copy; 2026
                 </div>
@@ -416,12 +446,12 @@
     <div class="main-wrapper flex-1 flex flex-col h-dvh min-w-0 overflow-hidden bg-slate-100">
 
         <!-- Top Header -->
-        <header class="no-print h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between shadow-sm z-10 flex-shrink-0">
-            <div class="flex items-center gap-2.5 sm:gap-4 min-w-0">
-                <button id="toggle-sidebar-btn" class="text-slate-600 hover:text-slate-900 p-2 rounded-xl hover:bg-slate-100 transition-colors flex-shrink-0" aria-label="Buka atau tutup sidebar">
+        <header class="no-print h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between shadow-sm z-10 flex-shrink-0" style="padding-top: env(safe-area-inset-top, 0); height: calc(4rem + env(safe-area-inset-top, 0));">
+            <div class="flex items-center gap-2.5 sm:gap-4 min-w-0 flex-1">
+                <button id="toggle-sidebar-btn" type="button" class="text-slate-600 hover:text-slate-900 p-2 rounded-xl hover:bg-slate-100 transition-colors flex-shrink-0" aria-label="Buka atau tutup sidebar">
                     <i class="fa-solid fa-bars text-lg"></i>
                 </button>
-                <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 font-medium truncate">
+                <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 font-medium truncate min-w-0">
                     <span class="hidden sm:inline text-slate-400">Generator Surat</span>
                     <i class="hidden sm:inline fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
                     <span id="breadcrumb" class="text-slate-800 font-bold truncate">Data Surat</span>
@@ -442,7 +472,7 @@
         </header>
 
         <!-- ============ PAGE: DATA SURAT ============ -->
-        <main id="page-data" class="flex-1 overflow-y-auto custom-scrollbar p-3.5 sm:p-6 lg:p-8">
+        <main id="page-data" class="flex-1 overflow-y-auto light-scrollbar overscroll-contain p-3.5 sm:p-6 lg:p-8">
             <div class="max-w-4xl mx-auto space-y-5 sm:space-y-6 pb-6">
 
                 <!-- Hero Banner -->
@@ -473,21 +503,21 @@
                     </div>
                     <div class="p-4 sm:p-6 space-y-4">
                         <div>
-                            <label class="form-label">Perihal Surat</label>
+                            <label class="form-label" for="in_perihal">Perihal Surat</label>
                             <input type="text" id="in_perihal" value="Permohonan Izin Pulang" class="form-input font-semibold" oninput="updatePreview()">
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="form-label">Kota Pembuatan</label>
+                                <label class="form-label" for="in_kota">Kota Pembuatan</label>
                                 <input type="text" id="in_kota" value="Bojonegoro" class="form-input" oninput="updatePreview()">
                             </div>
                             <div>
-                                <label class="form-label">Tanggal Surat</label>
+                                <label class="form-label" for="in_tglSurat">Tanggal Surat</label>
                                 <input type="date" id="in_tglSurat" class="form-input" oninput="updatePreview()">
                             </div>
                         </div>
                         <div>
-                            <label class="form-label">Alamat Lengkap Wali</label>
+                            <label class="form-label" for="in_alamat">Alamat Lengkap Wali</label>
                             <textarea id="in_alamat" class="form-input h-24 resize-none" oninput="updatePreview()">Dsn. Jerukgulung, RT/RW 002/003, Ds. Margomulyo, Kec. Margomulyo, Bojonegoro</textarea>
                         </div>
                     </div>
@@ -506,11 +536,11 @@
                     </div>
                     <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="form-label">Nama Ananda</label>
+                            <label class="form-label" for="in_namaAnanda">Nama Ananda</label>
                             <input type="text" id="in_namaAnanda" placeholder="Kayyisa Salma Taqillah" class="form-input" oninput="updatePreview()">
                         </div>
                         <div>
-                            <label class="form-label">Kelas</label>
+                            <label class="form-label" for="in_kelas">Kelas</label>
                             <input type="text" id="in_kelas" placeholder="7C" class="form-input" oninput="updatePreview()">
                         </div>
                     </div>
@@ -529,16 +559,16 @@
                     </div>
                     <div class="p-4 sm:p-6 space-y-4">
                         <div>
-                            <label class="form-label">Keperluan Izin</label>
+                            <label class="form-label" for="in_keperluan">Keperluan Izin</label>
                             <input type="text" id="in_keperluan" placeholder="Pemeriksaan tiroid" class="form-input" oninput="updatePreview()">
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="form-label">Mulai Izin</label>
+                                <label class="form-label" for="in_mulai">Mulai Izin</label>
                                 <input type="date" id="in_mulai" class="form-input" oninput="updatePreview()">
                             </div>
                             <div>
-                                <label class="form-label">Akhir Izin</label>
+                                <label class="form-label" for="in_selesai">Akhir Izin</label>
                                 <input type="date" id="in_selesai" class="form-input" oninput="updatePreview()">
                             </div>
                         </div>
@@ -559,11 +589,11 @@
                     <div class="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
                         <div class="flex-1 flex flex-col sm:flex-row gap-2.5">
                             <input type="file" id="file_input" accept="image/*" class="hidden" onchange="previewImage(event)">
-                            <button type="button" onclick="document.getElementById('file_input').click()" class="flex-1 py-2.5 px-4 bg-white border border-slate-300 rounded-xl text-sm text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2 transition-all font-semibold">
+                            <button type="button" onclick="document.getElementById('file_input').click()" class="btn-touch flex-1 py-2.5 px-4 bg-white border border-slate-300 rounded-xl text-sm text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2 transition-all font-semibold">
                                 <i class="fa-solid fa-upload text-xs text-sky-600"></i>
                                 <span>Pilih Gambar TTD</span>
                             </button>
-                            <button type="button" onclick="resetTTD()" class="py-2.5 px-4 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-600 hover:bg-slate-200 transition-all font-semibold">
+                            <button type="button" onclick="resetTTD()" class="btn-touch py-2.5 px-4 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-600 hover:bg-slate-200 transition-all font-semibold">
                                 Reset ke Default
                             </button>
                         </div>
@@ -576,7 +606,7 @@
 
                 <!-- Next CTA -->
                 <div class="flex justify-end pt-1">
-                    <button type="button" onclick="showPage('cetak')" class="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30">
+                    <button type="button" onclick="showPage('cetak')" class="btn-touch w-full sm:w-auto bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30">
                         <span>Lanjut ke Cetak</span>
                         <i class="fa-solid fa-arrow-right text-xs"></i>
                     </button>
@@ -586,7 +616,7 @@
         </main>
 
         <!-- ============ PAGE: CETAK SURAT ============ -->
-        <main id="page-cetak" class="flex-1 overflow-y-auto custom-scrollbar p-3.5 sm:p-6 lg:p-8 hidden">
+        <main id="page-cetak" class="flex-1 overflow-y-auto light-scrollbar overscroll-contain p-3.5 sm:p-6 lg:p-8 hidden">
             <div class="max-w-5xl mx-auto space-y-4 pb-8">
 
                 <!-- Action Bar -->
@@ -602,11 +632,11 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-2 sm:flex gap-2">
-                            <button type="button" onclick="showPage('data')" class="py-2.5 px-3.5 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700 hover:bg-slate-200 transition-all font-semibold flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="showPage('data')" class="btn-touch py-2.5 px-3.5 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700 hover:bg-slate-200 transition-all font-semibold flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-arrow-left text-xs"></i>
                                 <span>Kembali</span>
                             </button>
-                            <button type="button" onclick="downloadPDF(event)" class="bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold py-2.5 px-4 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 text-xs sm:text-sm">
+                            <button type="button" onclick="downloadPDF(event)" class="btn-touch bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold py-2.5 px-4 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 text-xs sm:text-sm">
                                 <i class="fa-solid fa-file-pdf"></i>
                                 <span>Download PDF</span>
                             </button>
@@ -620,11 +650,11 @@
                             Ukuran Kertas
                         </span>
                         <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl">
-                            <button type="button" id="btn-size-A4" onclick="setPaperSize('A4')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5">
+                            <button type="button" id="btn-size-A4" onclick="setPaperSize('A4')" class="btn-touch px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5">
                                 <span>A4</span>
                                 <span class="text-[10px] font-medium opacity-70">210×297</span>
                             </button>
-                            <button type="button" id="btn-size-F4" onclick="setPaperSize('F4')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5">
+                            <button type="button" id="btn-size-F4" onclick="setPaperSize('F4')" class="btn-touch px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5">
                                 <span>F4</span>
                                 <span class="text-[10px] font-medium opacity-70">215×330</span>
                             </button>
@@ -637,8 +667,8 @@
                 </div>
 
                 <!-- Preview Header -->
-                <div class="no-print flex items-center justify-between px-1 pt-1">
-                    <span class="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium">
+                <div class="no-print flex items-center justify-between px-1 pt-1 gap-2">
+                    <span class="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium truncate">
                         <i class="fa-solid fa-file-lines text-slate-400"></i>
                         <span>Pratinjau Dokumen</span>
                     </span>
@@ -750,6 +780,10 @@
         };
         let currentPaperSize = 'A4';
 
+        /* ===== ResizeObserver flags (prevent fit during PDF) ===== */
+        let roEnabled = true;
+        let ro = null;
+
         function formatTanggalIndo(dateString) {
             if (!dateString) return "...";
             const parts = dateString.split('-');
@@ -827,10 +861,11 @@
             const stage = document.getElementById('paperStage');
             const paper = document.getElementById('suratContent');
             if (!stage || !paper) return;
+            if (paper.offsetWidth === 0) return; // hidden
 
             const availableWidth = stage.clientWidth - 16;
             const paperRectWidth = paper.offsetWidth || 794;
-            const scale = Math.min(1, Math.max(0.32, availableWidth / paperRectWidth));
+            const scale = Math.min(1, Math.max(0.28, availableWidth / paperRectWidth));
 
             document.documentElement.style.setProperty('--paper-scale', scale.toFixed(4));
             const scaledHeight = (paper.offsetHeight || 1123) * scale;
@@ -883,6 +918,9 @@
             const prevScale = getComputedStyle(document.documentElement).getPropertyValue('--paper-scale');
 
             try {
+                // Disable ResizeObserver during PDF generation
+                roEnabled = false;
+
                 updatePreview();
                 document.documentElement.style.setProperty('--paper-scale', '1');
                 await new Promise(r => setTimeout(r, 120));
@@ -905,6 +943,15 @@
                     compress: true
                 });
 
+                // PDF metadata
+                const siswaName = document.getElementById('in_namaAnanda').value || 'Siswa';
+                pdf.setProperties({
+                    title: `Surat Izin - ${siswaName}`,
+                    subject: 'Surat Permohonan Izin Pulang',
+                    author: 'Miftakhul Huda',
+                    creator: 'Generator Surat Izin Asrama'
+                });
+
                 const imgWidth = cfg.widthMM;
                 let imgHeight = (canvas.height * imgWidth) / canvas.width;
                 let finalWidth = imgWidth;
@@ -922,13 +969,23 @@
                 pdf.addImage(imgData, 'JPEG', xOffset, 0, finalWidth, finalHeight, undefined, 'FAST');
 
                 const filename = `Surat-Izin-${currentPaperSize}-${new Date().toISOString().slice(0,10)}.pdf`;
-                pdf.save(filename);
+
+                // iOS hint
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                if (isIOS) {
+                    // On iOS, pdf.save() opens in new tab. User can use Share to save.
+                    pdf.save(filename);
+                } else {
+                    pdf.save(filename);
+                }
             } catch (err) {
                 console.error('PDF Error:', err);
                 alert('Gagal membuat PDF. Membuka dialog cetak browser sebagai alternatif.');
                 try { window.print(); } catch (e) {}
             } finally {
                 document.documentElement.style.setProperty('--paper-scale', prevScale || '1');
+                roEnabled = true;
                 fitPaperToViewport();
                 overlay.remove();
                 if (btn && originalHTML) {
@@ -947,12 +1004,18 @@
                 pageData.classList.remove('hidden');
                 pageCetak.classList.add('hidden');
                 breadcrumb.textContent = 'Data Surat';
+                pageData.scrollTop = 0;
             } else if (page === 'cetak') {
                 pageData.classList.add('hidden');
                 pageCetak.classList.remove('hidden');
                 breadcrumb.textContent = 'Cetak Surat';
+                pageCetak.scrollTop = 0;
                 updatePreview();
-                requestAnimationFrame(fitPaperToViewport);
+                requestAnimationFrame(() => {
+                    fitPaperToViewport();
+                    // Second pass after fonts render
+                    setTimeout(fitPaperToViewport, 150);
+                });
             }
 
             document.querySelectorAll('.nav-link').forEach(link => {
@@ -962,6 +1025,7 @@
             if (window.innerWidth < 1024) closeMobileSidebar();
         }
 
+        /* ===== Sidebar Toggle ===== */
         const sidebar = document.getElementById('sidebar');
         const sidebarOverlay = document.getElementById('sidebar-overlay');
         const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
@@ -973,9 +1037,17 @@
                 sidebar.classList.toggle('lg:-ml-72');
                 setTimeout(fitPaperToViewport, 320);
             } else {
+                // FIXED: explicit logic so overlay shows/hides correctly
                 const isClosed = sidebar.classList.contains('-translate-x-full');
-                sidebar.classList.toggle('-translate-x-full', !isClosed);
-                sidebarOverlay.classList.toggle('hidden', isClosed);
+                if (isClosed) {
+                    // Open
+                    sidebar.classList.remove('-translate-x-full');
+                    sidebarOverlay.classList.remove('hidden');
+                } else {
+                    // Close
+                    sidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('hidden');
+                }
             }
         }
 
@@ -987,8 +1059,14 @@
         toggleSidebarBtn.addEventListener('click', toggleSidebar);
         closeSidebarBtn.addEventListener('click', closeMobileSidebar);
         sidebarOverlay.addEventListener('click', closeMobileSidebar);
-        window.addEventListener('resize', () => requestAnimationFrame(fitPaperToViewport));
 
+        /* ===== Resize handling ===== */
+        window.addEventListener('resize', () => requestAnimationFrame(fitPaperToViewport));
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => requestAnimationFrame(fitPaperToViewport), 250);
+        });
+
+        /* ===== INIT ===== */
         window.onload = () => {
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('in_tglSurat').value = today;
@@ -996,6 +1074,16 @@
             setDefaultSignature();
             setPaperSize('A4');
             showPage('data');
+
+            // ResizeObserver on paper — refit when content changes
+            const paper = document.getElementById('suratContent');
+            if (paper && 'ResizeObserver' in window) {
+                ro = new ResizeObserver(() => {
+                    if (!roEnabled) return;
+                    requestAnimationFrame(fitPaperToViewport);
+                });
+                ro.observe(paper);
+            }
         };
     </script>
 </body>
